@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday Mishal!</title>
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+   
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            height: 100vh;
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            text-align: center;
+            color: #fff;
+        }
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Audio Prompt Overlay */
+        .audio-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(10px);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+        .audio-overlay.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .audio-overlay-content {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 30px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            max-width: 80%;
+            text-align: center;
+        }
+        .audio-overlay-icon {
+            font-size: 4rem;
+            margin-bottom: 15px;
+            animation: pulseGlow 1.5s infinite;
+        }
+
+        .music-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(8px);
+            color: white;
+            padding: 10px 18px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+            transition: all 0.3s ease;
+        }
+        .music-btn:hover {
+            background: rgba(255, 255, 255, 0.4);
+            transform: scale(1.05);
+        }
+        .container {
+            position: relative;
+            z-index: 10;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 40px 45px;
+            border-radius: 24px;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            max-width: 640px;
+            width: 92%;
+            margin: 20px;
+            transition: all 0.5s ease;
+        }
+        h1 {
+            font-family: 'Pacifico', cursive;
+            font-size: 2.8rem;
+            color: #fff;
+            text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.3);
+            margin-bottom: 14px;
+            animation: bounce 2s infinite;
+        }
+        h2 {
+            font-family: 'Pacifico', cursive;
+            font-size: 2.2rem;
+            margin-bottom: 12px;
+            text-shadow: 1px 1px 6px rgba(0,0,0,0.2);
+        }
+        p {
+            font-size: 1.05rem;
+            font-weight: 300;
+            margin-bottom: 22px;
+            line-height: 1.65;
+            text-shadow: 0 1px 4px rgba(0,0,0,0.2);
+        }
+        .btn {
+            background: linear-gradient(135deg, #ff4757, #ff6b81);
+            color: white;
+            border: none;
+            padding: 13px 32px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 18px rgba(255, 71, 87, 0.5);
+            transition: all 0.4s ease;
+            letter-spacing: 0.3px;
+        }
+        .btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(255, 71, 87, 0.7);
+        }
+        .btn-secondary {
+            background: linear-gradient(135deg, #a29bfe, #6c5ce7);
+            box-shadow: 0 4px 18px rgba(108, 92, 231, 0.4);
+        }
+        .btn-secondary:hover {
+            box-shadow: 0 8px 25px rgba(108, 92, 231, 0.55);
+        }
+        .btn-hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(15px);
+        }
+        .btn-visible {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0);
+        }
+        .page {
+            display: none;
+            animation: fadeIn 0.75s ease forwards;
+        }
+        .page.active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .card-wrapper {
+            perspective: 1000px;
+            width: 100%;
+            margin: 15px 0 25px;
+            display: flex;
+            justify-content: center;
+        }
+        .folding-card {
+            width: 100%;
+            max-width: 440px;
+            height: 280px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+        }
+        .folding-card.open {
+            transform: rotateY(180deg);
+        }
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+            border: 2px solid rgba(255, 255, 255, 0.4);
+        }
+        .card-front {
+            background: linear-gradient(135deg, #ff758c 0%, #ff7eb3 100%);
+            color: #fff;
+        }
+        .card-front .envelope-icon {
+            font-size: 3.8rem;
+            margin-bottom: 10px;
+            animation: pulseGlow 2s infinite;
+        }
+        .card-back {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.15));
+            backdrop-filter: blur(10px);
+            transform: rotateY(180deg);
+            overflow: hidden;
+        }
+        .name-highlight {
+            font-family: 'Pacifico', cursive;
+            font-size: 2.4rem;
+            background: linear-gradient(90deg, #ffeaa7, #fd79a8, #a29bfe);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: inline-block;
+            margin-bottom: 8px;
+        }
+        .wish-text {
+            font-size: 0.98rem;
+            line-height: 1.6;
+            color: #fff;
+            font-weight: 400;
+            margin-bottom: 0;
+        }
+        .cake-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            height: 210px;
+            margin-bottom: 16px;
+            cursor: grab;
+            touch-action: none;
+        }
+        .cake-box:active {
+            cursor: grabbing;
+        }
+        .cake {
+            position: relative;
+            width: 180px;
+            height: 130px;
+        }
+        .layer {
+            position: absolute;
+            width: 100%;
+            border-radius: 10px;
+            transition: transform 1s ease;
+        }
+        .layer-bottom {
+            bottom: 0;
+            height: 55px;
+            background: #e84393;
+            box-shadow: inset 0 -10px 0 rgba(0,0,0,0.1);
+        }
+        .layer-middle {
+            bottom: 55px;
+            height: 45px;
+            width: 80%;
+            left: 10%;
+            background: #fd79a8;
+            border-radius: 10px 10px 0 0;
+        }
+        .icing {
+            position: absolute;
+            top: 0;
+            width: 100%;
+            height: 15px;
+            background: #fff;
+            border-radius: 10px 10px 5px 5px;
+        }
+        .candle {
+            position: absolute;
+            bottom: 100px;
+            width: 10px;
+            height: 30px;
+            background: linear-gradient(to right, #74b9ff, #0984e3);
+            border-radius: 4px;
+            left: 48%;
+            z-index: 5;
+        }
+        .flame {
+            position: absolute;
+            top: -14px;
+            left: 0;
+            width: 10px;
+            height: 15px;
+            background: #ffeaa7;
+            border-radius: 50% 50% 20% 20%;
+            box-shadow: 0 0 10px #fdcb6e, 0 0 20px #e17055;
+            animation: flicker 0.6s infinite alternate;
+        }
+        .flame.extinguished {
+            display: none;
+        }
+        .knife {
+            position: absolute;
+            top: 20px;
+            left: -80px;
+            width: 70px;
+            height: 14px;
+            background: #dfe6e9;
+            border-radius: 0 50px 50px 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            transform-origin: left center;
+            z-index: 20;
+            pointer-events: none;
+            transition: transform 0.1s ease;
+        }
+        .knife::before {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: -9px;
+            width: 25px;
+            height: 32px;
+            background: #2d3436;
+            border-radius: 5px;
+        }
+        .sliced .layer-middle {
+            transform: translateX(30px) translateY(10px) rotate(10deg);
+        }
+        .sliced .knife {
+            transform: translate(180px, 30px) rotate(25deg);
+            opacity: 0;
+            transition: all 0.8s ease;
+        }
+        .instruction {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.9);
+            background: rgba(0, 0, 0, 0.25);
+            padding: 7px 16px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-top: 6px;
+        }
+        .cake-wish {
+            font-size: 0.95rem;
+            margin-top: 8px;
+            opacity: 0.95;
+        }
+
+        /* PHOTO GRID WITH URL IMAGES */
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            width: 100%;
+            margin: 12px 0 20px;
+        }
+        .photo-card {
+            position: relative;
+            aspect-ratio: 1;
+            border-radius: 16px;
+            overflow: hidden;
+            background: rgba(255,255,255,0.2);
+            border: 2px solid rgba(255,255,255,0.4);
+            opacity: 0;
+            transform: scale(0.4);
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+        }
+        .photo-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.5s ease;
+        }
+        .photo-card .label {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0,0,0,0.75));
+            padding: 10px 6px 6px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #fff;
+            z-index: 2;
+        }
+        .photo-card.anim-bounce { animation: photoBounce 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+        .photo-card.anim-rotate { animation: photoRotate 0.8s cubic-bezier(0.34, 1.4, 0.64, 1) forwards; }
+        .photo-card.anim-slide { animation: photoSlide 0.7s ease-out forwards; }
+        .photo-card.anim-flip { animation: photoFlip 0.85s ease-out forwards; }
+        .photo-card.anim-zoom { animation: photoZoom 0.75s cubic-bezier(0.34, 1.5, 0.64, 1) forwards; }
+        .photo-card.anim-swing { animation: photoSwing 0.9s ease-out forwards; }
+        
+        .photo-card:hover {
+            transform: scale(1.06) !important;
+            box-shadow: 0 10px 28px rgba(0,0,0,0.3);
+            z-index: 5;
+        }
+        .photo-card:hover img {
+            transform: scale(1.1);
+        }
+
+        @keyframes flicker {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(1.15) translateY(-2px); opacity: 0.8; }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-12px); }
+            60% { transform: translateY(-6px); }
+        }
+        @keyframes pulseGlow {
+            0%, 100% { filter: brightness(1); transform: scale(1); }
+            50% { filter: brightness(1.15); transform: scale(1.05); }
+        }
+        @keyframes photoBounce {
+            0% { opacity: 0; transform: scale(0.3) translateY(40px); }
+            60% { transform: scale(1.12) translateY(-8px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        @keyframes photoRotate {
+            0% { opacity: 0; transform: scale(0.2) rotate(-180deg); }
+            100% { opacity: 1; transform: scale(1) rotate(0deg); }
+        }
+        @keyframes photoSlide {
+            0% { opacity: 0; transform: translateX(-60px) scale(0.8); }
+            100% { opacity: 1; transform: translateX(0) scale(1); }
+        }
+        @keyframes photoFlip {
+            0% { opacity: 0; transform: perspective(600px) rotateY(90deg) scale(0.7); }
+            100% { opacity: 1; transform: perspective(600px) rotateY(0) scale(1); }
+        }
+        @keyframes photoZoom {
+            0% { opacity: 0; transform: scale(0.1); }
+            70% { transform: scale(1.15); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        @keyframes photoSwing {
+            0% { opacity: 0; transform: rotate(-25deg) scale(0.5); }
+            40% { transform: rotate(12deg) scale(1.05); }
+            70% { transform: rotate(-6deg) scale(0.98); }
+            100% { opacity: 1; transform: rotate(0) scale(1); }
+        }
+        .balloons {
+            position: absolute;
+            bottom: -150px;
+            width: 100%;
+            display: flex;
+            justify-content: space-around;
+            z-index: 1;
+            pointer-events: none;
+        }
+        .balloon {
+            width: 45px;
+            height: 60px;
+            border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+            position: relative;
+            animation: floatUp 7s infinite ease-in-out;
+        }
+        .balloon:nth-child(1) { background-color: #ff6b6b; animation-delay: 0s; left: 8%; }
+        .balloon:nth-child(2) { background-color: #48dbfb; animation-delay: 1.8s; left: 28%; }
+        .balloon:nth-child(3) { background-color: #feca57; animation-delay: 3.5s; left: 48%; }
+        .balloon:nth-child(4) { background-color: #ff9ff3; animation-delay: 0.9s; left: 68%; }
+        .balloon:nth-child(5) { background-color: #1dd1a1; animation-delay: 2.6s; left: 88%; }
+        @keyframes floatUp {
+            0% { bottom: -100px; transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.1) rotate(5deg); }
+            100% { bottom: 105vh; transform: scale(0.9) rotate(-5deg); }
+        }
+        @media (max-width: 520px) {
+            h1 { font-size: 2.2rem; }
+            .name-highlight { font-size: 2rem; }
+            .container { padding: 28px 20px; }
+            .photo-grid { gap: 10px; }
+            .folding-card { height: 260px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Initial Tap Overlay to Force Browser Audio Permission -->
+    <div id="audioOverlay" class="audio-overlay" onclick="initAudio()">
+        <div class="audio-overlay-content">
+            <div class="audio-overlay-icon">🎵</div>
+            <h2>Click Anywhere to Begin</h2>
+            <p style="margin-bottom:0; opacity: 0.9;">Tap screen to enable background music & start celebration!</p>
+        </div>
+    </div>
+
+    <!-- Audio Element using Direct Public Stream MP3 -->
+    <audio id="bgMusic" loop preload="auto">
+        <source src="https://cdn.pixabay.com/download/audio/2022/10/30/audio_5508c90b02.mp3?filename=happy-birthday-125023.mp3" type="audio/mpeg">
+    </audio>
+
+    <button class="music-btn" id="musicBtn" onclick="toggleMusic()">
+        <span id="musicIcon">🔊</span> <span id="musicText">Birthday Song 🎂</span>
+    </button>
+    
+    <div class="container">
+        <!-- PAGE 1: INTRO -->
+        <div id="page1" class="page active">
+            <h1>Happy Birthday!</h1>
+            <p>A special day filled with joy, love & surprises is waiting for you.<br>Ready to celebrate?</p>
+            <button class="btn" onclick="goToPage(2)">Celebrate 🎉</button>
+        </div>
+        <!-- PAGE 2: OPENING BIRTHDAY CARD -->
+        <div id="page2" class="page">
+            <h2>A Special Surprise</h2>
+            <p id="cardInstruction" style="margin-bottom: 10px;">Tap the card to open it!</p>
+            <div class="card-wrapper">
+                <div class="folding-card" id="birthdayCard" onclick="toggleCard()">
+                    <div class="card-front">
+                        <div class="envelope-icon">💌</div>
+                        <h3>For Mishal</h3>
+                        <p style="font-size: 0.85rem; opacity: 0.9; margin-top: 5px;">Click to Unfold</p>
+                    </div>
+                    <div class="card-back">
+                        <div class="name-highlight">Mishal</div>
+                        <p class="wish-text">
+                            On this beautiful day, may your heart be filled with endless happiness,
+                            your dreams come true, and every moment sparkle with love & laughter.
+                            <br><br>
+                            Keep shining brighter every day! 🌟
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <button class="btn btn-hidden" id="nextBtnCard" onclick="goToPage(3)">Cut the Cake 🎂</button>
+        </div>
+        <!-- PAGE 3: CAKE CUTTING -->
+        <div id="page3" class="page">
+            <h1>Make a Wish!</h1>
+            <p id="cakeInstruction">Drag or swipe across the cake to slice it 🎂</p>
+           
+            <div class="cake-box" id="cakeBox">
+                <div class="knife" id="knife"></div>
+                <div class="cake">
+                    <div class="layer layer-bottom"></div>
+                    <div class="layer layer-middle">
+                        <div class="icing"></div>
+                    </div>
+                    <div class="candle">
+                        <div class="flame" id="flame"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="instruction">Swipe left → right over the cake</div>
+            <p class="cake-wish">Happy Birthday Mishal! 💖</p>
+        </div>
+        <!-- PAGE 4: PHOTO POPUPS -->
+        <div id="page4" class="page">
+            <h2>Memory Lane 📸</h2>
+            <p>Special moments just for you, Mishal!</p>
+           
+            <div class="photo-grid" id="photoGrid"></div>
+           
+            <button class="btn btn-secondary" onclick="goToPage(1)">Back to Start 🏠</button>
+        </div>
+    </div>
+    
+    <!-- Floating Balloons -->
+    <div class="balloons">
+        <div class="balloon"></div>
+        <div class="balloon"></div>
+        <div class="balloon"></div>
+        <div class="balloon"></div>
+        <div class="balloon"></div>
+    </div>
+
+    <script>
+        // ========== AUDIO CONTROLLER & AUTOPLAY FIX ==========
+        const bgMusic = document.getElementById('bgMusic');
+        const musicIcon = document.getElementById('musicIcon');
+        const musicText = document.getElementById('musicText');
+        const audioOverlay = document.getElementById('audioOverlay');
+        let isPlaying = false;
+
+        function initAudio() {
+            bgMusic.play().then(() => {
+                isPlaying = true;
+                musicIcon.innerText = "🔊";
+                musicText.innerText = "Mute Music";
+                audioOverlay.classList.add('hidden');
+            }).catch(err => {
+                console.log("Autoplay blocked:", err);
+            });
+        }
+
+        function toggleMusic() {
+            if (isPlaying) {
+                bgMusic.pause();
+                musicIcon.innerText = "🎵";
+                musicText.innerText = "Play Music";
+                isPlaying = false;
+            } else {
+                bgMusic.play().then(() => {
+                    isPlaying = true;
+                    musicIcon.innerText = "🔊";
+                    musicText.innerText = "Mute Music";
+                });
+            }
+        }
+
+        // ========== PAGE NAVIGATION ==========
+        function goToPage(pageNumber) {
+            if (!isPlaying) initAudio();
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById('page' + pageNumber).classList.add('active');
+            if (pageNumber === 1) {
+                resetCake();
+                closeCard();
+            }
+            if (pageNumber === 4) {
+                setTimeout(launchPhotos, 200);
+            }
+        }
+
+        // ========== CARD FLIP FUNCTIONALITY ==========
+        function toggleCard() {
+            const card = document.getElementById('birthdayCard');
+            const nextBtn = document.getElementById('nextBtnCard');
+            const instruction = document.getElementById('cardInstruction');
+            card.classList.toggle('open');
+           
+            if (card.classList.contains('open')) {
+                launchConfettiBurst();
+                setTimeout(() => {
+                    nextBtn.classList.remove('btn-hidden');
+                    nextBtn.classList.add('btn-visible');
+                    instruction.innerText = "Here's your wish! ✨";
+                }, 400);
+            }
+        }
+        function closeCard() {
+            const card = document.getElementById('birthdayCard');
+            const nextBtn = document.getElementById('nextBtnCard');
+            const instruction = document.getElementById('cardInstruction');
+            card.classList.remove('open');
+            nextBtn.classList.remove('btn-visible');
+            nextBtn.classList.add('btn-hidden');
+            instruction.innerText = "Tap the card to open it!";
+        }
+
+        // ========== CAKE CUTTING ==========
+        const cakeBox = document.getElementById('cakeBox');
+        let isDragging = false;
+        let startX = 0;
+        let cutTriggered = false;
+
+        cakeBox.addEventListener('pointerdown', (e) => {
+            if (cutTriggered) return;
+            isDragging = true;
+            startX = e.clientX;
+            cakeBox.setPointerCapture(e.pointerId);
+        });
+        cakeBox.addEventListener('pointermove', (e) => {
+            if (!isDragging || cutTriggered) return;
+            let currentX = e.clientX;
+            let diff = currentX - startX;
+            let knife = document.getElementById('knife');
+            knife.style.transform = `translate(${Math.max(0, Math.min(diff, 180))}px, 20px) rotate(20deg)`;
+            if (diff > 80) {
+                triggerCakeCut();
+            }
+        });
+        cakeBox.addEventListener('pointerup', () => {
+            if (!cutTriggered) {
+                isDragging = false;
+                document.getElementById('knife').style.transform = 'translate(0px, 20px) rotate(0deg)';
+            }
+        });
+
+        function triggerCakeCut() {
+            if (cutTriggered) return;
+            cutTriggered = true;
+            isDragging = false;
+            cakeBox.classList.add('sliced');
+            document.getElementById('flame').classList.add('extinguished');
+            document.getElementById('cakeInstruction').innerText = "Yum! Perfect slice! 🎈 Loading memories...";
+            launchConfettiBurst();
+            setTimeout(launchConfettiBurst, 350);
+            setTimeout(launchConfettiBurst, 700);
+            setTimeout(() => {
+                goToPage(4);
+                confetti({
+                    particleCount: 140,
+                    spread: 110,
+                    origin: { y: 0.5 }
+                });
+            }, 2200);
+        }
+        function resetCake() {
+            cutTriggered = false;
+            cakeBox.classList.remove('sliced');
+            document.getElementById('flame').classList.remove('extinguished');
+            document.getElementById('knife').style.transform = 'translate(0px, 20px) rotate(0deg)';
+            document.getElementById('cakeInstruction').innerText = "Drag or swipe across the cake to slice it 🎂";
+        }
+        function launchConfettiBurst() {
+            confetti({
+                particleCount: 65,
+                spread: 85,
+                origin: { y: 0.6 }
+            });
+        }
+
+        // ========== PHOTO GALLERY WITH YOUR CUSTOM IMAGE URLS ==========
+        const photos = [
+            { url: "https://i.postimg.cc/15v4R3Qy/images-(6).jpg", label: "Bloom", anim: "anim-bounce" },
+            { url: "https://i.postimg.cc/SsRV25zH/Whats-App-Image-2026-08-10-at-3-56-34-PM-(2).jpg", label: "Joy", anim: "anim-rotate" },
+            { url: "https://i.postimg.cc/SNbNyY3n/images-(3).jpg", label: "Shine", anim: "anim-slide" },
+            { url: "https://i.postimg.cc/dtRQDtcy/Rasasi-Hawas-London-100ml.webp", label: "Love", anim: "anim-flip" },
+            { url: "https://i.postimg.cc/65V6T5xF/Nashwa-Graphic-v2.webp", label: "Celebrate", anim: "anim-zoom" },
+            { url: "https://i.postimg.cc/L47QfHDx/Whats-App-Image-2026-08-10-at-3-56-34-PM-(3).jpg", label: "Magic", anim: "anim-swing" }
+        ];
+
+        function launchPhotos() {
+            const grid = document.getElementById('photoGrid');
+            grid.innerHTML = '';
+            photos.forEach((photo, index) => {
+                const card = document.createElement('div');
+                card.className = `photo-card`;
+                card.innerHTML = `
+                    <img src="${photo.url}" alt="${photo.label}">
+                    <div class="label">${photo.label}</div>
+                `;
+                grid.appendChild(card);
+                setTimeout(() => {
+                    card.classList.add(photo.anim);
+                }, index * 180);
+            });
+        }
+
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                confetti({
+                    particleCount: 40,
+                    spread: 60,
+                    origin: { y: 0.7 }
+                });
+            }, 600);
+        });
+    </script>
+</body>
+</html>
